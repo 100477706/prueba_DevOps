@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora React — prueba_DevOps</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM + Babel (uso CDN para no requerir build) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function Calculator() {
+      const [expr, setExpr] = useState("");
+
+      const push = (v) => {
+        // evita dos operadores seguidos (salvo "-" para números negativos)
+        if (/[+\/*^.]-?$/.test(expr + v) && /[+\/*^.]/.test(v)) return;
+        setExpr((s) => s + v);
+      };
+
+      const back = () => setExpr((s) => s.slice(0, -1));
+      const clear = () => setExpr("");
+
+      const evaluate = () => {
+        if (!expr) return;
+        try {
+          // reemplaza símbolos comunes y evalúa con Function (entorno cliente)
+          const safe = expr.replace(/×/g, "*").replace(/÷/g, "/");
+          // Sólo permite caracteres numéricos, paréntesis y operadores básicos
+          if (!/^[0-9+\-*/().\s]+$/.test(safe)) throw new Error("Expresión inválida");
+          // eslint-disable-next-line no-new-func
+          const result = Function('"use strict";return (' + safe + ')')();
+          setExpr(String(result));
+        } catch (e) {
+          setExpr("Error");
+          setTimeout(() => setExpr(""), 900);
+        }
+      };
+
+      const onKey = (e) => {
+        const k = e.key;
+        if ((/^[0-9]$/).test(k) || "+-*/().".includes(k)) push(k);
+        if (k === "Enter") evaluate();
+        if (k === "Backspace") back();
+        if (k === "Escape") clear();
+      };
+
+      React.useEffect(() => {
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [expr]);
+
+      const Button = ({ children, onClick, className = "" }) => (
+        <button className={"btn " + className} onClick={onClick}>{children}</button>
+      );
+
+      return (
+        <div className="calc">
+          <div className="display" aria-live="polite">{expr || "0"}</div>
+          <div className="keys">
+            <Button onClick={clear} className="span2">C</Button>
+            <Button onClick={back}>←</Button>
+            <Button onClick={() => push("÷")}>÷</Button>
+
+            <Button onClick={() => push("7")}>7</Button>
+            <Button onClick={() => push("8")}>8</Button>
+            <Button onClick={() => push("9")}>9</Button>
+            <Button onClick={() => push("×")}>×</Button>
+
+            <Button onClick={() => push("4")}>4</Button>
+            <Button onClick={() => push("5")}>5</Button>
+            <Button onClick={() => push("6")}>6</Button>
+            <Button onClick={() => push("-")}>-</Button>
+
+            <Button onClick={() => push("1")}>1</Button>
+            <Button onClick={() => push("2")}>2</Button>
+            <Button onClick={() => push("3")}>3</Button>
+            <Button onClick={() => push("+")}>+</Button>
+
+            <Button onClick={() => push("0")} className="span2">0</Button>
+            <Button onClick={() => push(".")}>.</Button>
+            <Button onClick={evaluate} className="equals">=</Button>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Calculator />);
+  </script>
+</body>
+</html>

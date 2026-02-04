@@ -1,0 +1,37 @@
+:root {
+  --bg: #0f1724;
+  --panel: #0b1220;
+  --accent: #06b6d4;
+  --key: #e6edf3;
+  --muted: #98a0ab;
+}
+
+* { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+body {
+  margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg,#07101a 0%, #0f1724 100%);
+  color: var(--key);
+}
+
+.calc {
+  width: 340px; background: linear-gradient(180deg,var(--panel), #071221); border-radius: 12px;
+  padding: 18px; box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+}
+
+.display {
+  height: 72px; background: rgba(255,255,255,0.03); border-radius: 8px; padding: 14px;
+  font-size: 28px; display:flex; align-items:center; justify-content:flex-end; color:var(--key);
+  margin-bottom: 12px; overflow: hidden; word-break: break-all;
+}
+
+.keys { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+
+.btn {
+  padding: 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  color: var(--key); transition: transform .08s ease, box-shadow .08s ease;
+}
+
+.btn:active { transform: translateY(1px) scale(.998); }
+.btn.equals { background: linear-gradient(180deg,var(--accent), #028fa4); color: #021319; font-weight: 700; }
+.btn.span2 { grid-column: span 2; }
